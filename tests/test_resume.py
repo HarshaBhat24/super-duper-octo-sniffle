@@ -74,6 +74,79 @@ class TestIssueResumeGenerator(unittest.TestCase):
             (REPO_ROOT / "outputs" / "S-Harsha_Bhat_UnitTestBad.html").unlink(missing_ok=True)
             (REPO_ROOT / "outputs" / "S-Harsha_Bhat_UnitTestBad.pdf").unlink(missing_ok=True)
 
+    def test_json_payload_cli_execution(self):
+        import json
+        clean_env = {k: v for k, v in os.environ.items() if k != "GITHUB_EVENT_PATH"}
+        payload = {
+            "page_size": "A4",
+            "experience": {
+                "epicor_apd": [
+                    "Re-tested 5 penetration testing defect tickets with Burp Suite; identified 3 incomplete fixes (CSP unsafe-inline bypass, BOLA, JWT post-logout invalidation) and documented PoCs in Jira.",
+                    "Renewed an application certificate and created a CA certificate for the application alongside Azure DevOps CI/CD pipeline delivery."
+                ],
+                "epicor_intern": [
+                    "Engineered a PowerShell cleanup script deployed across 5 agent VMs via a weekly automated ADO pipeline, clearing ~ 50 GB/week and eliminating storage exhaustion failures.",
+                    "Developed TypeScript UI automation and Python/Locust load testing scripts exercising enterprise workflows across parallel Chrome instances."
+                ],
+                "mindpex": [
+                    "Assessed a multi-tenant SaaS platform across 7 domains using OWASP WSTG, documenting 30+ CVSS-scored findings (14 Critical, 17 High) with prioritized remediation.",
+                    "Reviewed CSP, security headers, and cookie attributes, uncovering inactive perimeter middleware and delivering TypeScript remediation.",
+                    "Audited 47 PostgreSQL RLS migrations and audit-logging pipelines, fixing two Critical unauthenticated-write flaws via SQL migrations."
+                ]
+            },
+            "projects": [
+                {
+                    "title": "Black-Box Web Pentest - Powerdialer",
+                    "links": [{"label": "Github Repository", "url": "https://github.com/Harshabhat24"}],
+                    "date": "Jun 2026",
+                    "bullets": [
+                        "Performed an authorized OWASP WSTG assessment across authentication, authorization, API, and WebSocket controls using Burp Suite and ffuf.",
+                        "Identified BOLA, exposed OAuth client credentials, and CORS misconfiguration; scored with CVSS and documented attack chains.",
+                        "Delivered an executive summary and remediation guidance on least privilege, secret management, and secure configuration."
+                    ]
+                },
+                {
+                    "title": "VigiLynx - Winner, HackAthena'25 Cybersecurity Track",
+                    "links": [
+                        {"label": "Live Web App", "url": "https://vigilynx-web.vercel.app/"},
+                        {"label": "Github", "url": "https://github.com/Harshabhat24/VigiLynx"}
+                    ],
+                    "date": "Apr - June 2025",
+                    "bullets": [
+                        "Implemented a Random Forest URL-classification pipeline analyzing 1,000+ URLs with real-time browser phishing alerts via a Chrome extension.",
+                        "Integrated VirusTotal threat-intelligence APIs to automate malware verdicts across 50+ scanned files.",
+                        "Developed an authenticated monitoring dashboard logging phishing detections, scan history, and per-user threat statistics."
+                    ]
+                }
+            ],
+            "skills": {
+                "Security": "Application Security, API Security, OWASP WSTG, Authentication & Authorization, SSRF, SAST",
+                "Programming": "Python, TypeScript, JavaScript, PowerShell, SQL",
+                "Operating Systems": "Linux, Windows",
+                "Networking": "TCP/IP, DNS, HTTP/S",
+                "Tools": "Burp Suite, ffuf, Nmap, Semgrep, VirusTotal API, Jira, Azure DevOps"
+            },
+            "achievements": [
+                "Winner - HackAthena'25 Cybersecurity Track (National Hackathon)",
+                "Finalist - KJSSE CTF 2.0 (Ranked 17th out of 662 teams)",
+                "Solved 200+ CTF Challenges | Top 10% Ranking on TryHackMe"
+            ]
+        }
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(payload, f)
+            tmp_path = f.name
+        try:
+            cmd = [sys.executable, "-m", "engine.issue_resume_generator", "UnitTestJson", tmp_path]
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=str(REPO_ROOT), env=clean_env)
+            self.assertEqual(res.returncode, 0, f"JSON payload execution failed: {res.stdout.decode()} {res.stderr.decode()}")
+            gen_html = (REPO_ROOT / "outputs" / "S-Harsha_Bhat_UnitTestJson.html").read_text(encoding="utf-8")
+            self.assertIn("size: A4;", gen_html)
+            self.assertIn("Authentication &amp; Authorization", gen_html)
+        finally:
+            Path(tmp_path).unlink(missing_ok=True)
+            (REPO_ROOT / "outputs" / "S-Harsha_Bhat_UnitTestJson.html").unlink(missing_ok=True)
+            (REPO_ROOT / "outputs" / "S-Harsha_Bhat_UnitTestJson.pdf").unlink(missing_ok=True)
+
 class TestValidateResume(unittest.TestCase):
     def test_validate_default_template(self):
         template = REPO_ROOT / "templates" / "resume_template.html"
